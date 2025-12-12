@@ -288,7 +288,7 @@ const ConnectWallet: React.FC<IProps> = (props) => {
   const renderErgoPayWalletInfoButton = () => {
     return (
       <div className="flex flex-row">
-        <button className="flex font-VelaSansRegular text-black rounded-[5px] font-normal">
+        <button className="flex font-VelaSansRegular rounded-[5px] font-normal">
           <p
             className={`${isEyeOpen ? "blur-sm" : ""
               }  font-VelaSansRegular text-white font-normal`}

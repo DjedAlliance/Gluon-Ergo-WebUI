@@ -50,7 +50,7 @@ const ErgoPayWalletModal = ({ isModalOpen, setIsModalOpen, ergoPayLink, txid, is
             window.document.documentElement.classList.remove('overflow-hidden');
         }} footer={null}>
             <div style={{ fontFamily: `'Inter', sans-serif` }}>
-                <p className="text-black">
+                <p className="text-gray-200">
                     Complete the action with an ErgoPay compatible wallet.
                 </p>
                 <div className="text-center mt-1 mb-4">
@@ -64,7 +64,7 @@ const ErgoPayWalletModal = ({ isModalOpen, setIsModalOpen, ergoPayLink, txid, is
                     </a>
                 </div>
 
-                <h6 className="text-center text-black">Scan QR code</h6>
+                <h6 className="text-center text-gray-200">Scan QR code</h6>
 
                 {/*  qr code*/}
                 <div className="flex justify-center">
@@ -85,7 +85,7 @@ const ErgoPayWalletModal = ({ isModalOpen, setIsModalOpen, ergoPayLink, txid, is
                     </div>
                 </div>
                 <div>
-                    <h6 className="text-black text-center mt-2">or</h6>
+                    <h6 className="text-gray-200 text-center mt-2">or</h6>
                 </div>
 
                 <div className="flex justify-center mt-4">
