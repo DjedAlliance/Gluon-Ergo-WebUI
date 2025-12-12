@@ -86,10 +86,33 @@ export const signAndSubmitTx = async (
     throw error;
   }
 
-  const hash = await ergo!.submit_tx(signedTransaction);
-  console.log("tx hash:", hash);
-  toast.dismiss();
-  txSubmmited(hash, isMainnet);
+  // Add error handling for transaction broadcasting
+  try {
+    const hash = await ergo!.submit_tx(signedTransaction);
+    console.log("tx hash:", hash);
+    toast.dismiss();
+    txSubmmited(hash, isMainnet);
+  } catch (error) {
+    console.error("Transaction broadcasting failed:", error);
+    toast.dismiss();
+
+    // Extract error message if available
+    let errorMessage = "Transaction broadcasting failed";
+    if (error instanceof Error) {
+      errorMessage = error.message || errorMessage;
+    } else if (typeof error === "string") {
+      errorMessage = error;
+    } else if (error && typeof error === "object" && "message" in error) {
+      //@ts-ignore
+      errorMessage = error.message;
+    }
+
+    toast.error(
+      `Transaction failed: ${errorMessage}`,
+      noti_option_close("try-again")
+    );
+    throw error;
+  }
 };
 
 export function outputInfoToErgoTransactionOutput(
