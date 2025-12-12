@@ -49,32 +49,44 @@ const FusionTab: FC<FusionTabProps> = ({
   const [protonAmountRequested, setProtonAmountRequested] = useState(0);
   const [neutronAmountRequested, setNeutronAmountRequested] = useState(0);
   useEffect(() => {
+    if (!amount || amount <= 0) {
+      setProtonAmountRequested(0);
+      setNeutronAmountRequested(0);
+      return;
+    }
+
     const fetchRate = async () => {
-      const getPrice = await rateLimitedCoinGeckoERGUSD();
-      const rate = await getPrice();
-      setExchangeRate(rate);
+      try {
+        const getPrice = await rateLimitedCoinGeckoERGUSD();
+        const rate = await getPrice();
+        setExchangeRate(rate);
 
-      const inputValue = ergsToNanoErgs(amount);
-      const price = await getFusionPrice(isMainnet, inputValue);
-      const neutronId = getNeutronId(isMainnet);
-      const protonId = getProtonId(isMainnet);
-      // Find the object for neutron
-      const neutron = price.data.find(
-        (item: { id: string }) => item.id === neutronId
-      );
-      // Extract the price
-      const neutronPrice = neutron ? neutron.price : null;
+        const inputValue = ergsToNanoErgs(amount);
+        const price = await getFusionPrice(isMainnet, inputValue);
+        const neutronId = getNeutronId(isMainnet);
+        const protonId = getProtonId(isMainnet);
 
-      // Find the object for proton
-      const proton = price.data.find(
-        (item: { id: string }) => item.id === protonId
-      );
-      // Extract the price
-      const protonPrice = proton ? proton.price : null;
+        // Find the object for neutron
+        const neutron = price.data.find(
+          (item: { id: string }) => item.id === neutronId
+        );
+        const neutronPrice = neutron ? neutron.price : 0;
 
-      setProtonAmountRequested(protonPrice * 10 ** -9);
-      setNeutronAmountRequested(neutronPrice * 10 ** -9);
+        // Find the object for proton
+        const proton = price.data.find(
+          (item: { id: string }) => item.id === protonId
+        );
+        const protonPrice = proton ? proton.price : 0;
+
+        setProtonAmountRequested(protonPrice * 10 ** -9);
+        setNeutronAmountRequested(neutronPrice * 10 ** -9);
+      } catch (error) {
+        console.error("Error fetching fusion price:", error);
+        setProtonAmountRequested(0);
+        setNeutronAmountRequested(0);
+      }
     };
+
     fetchRate();
   }, [amount, isMainnet]);
 
