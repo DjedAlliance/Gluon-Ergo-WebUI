@@ -34,16 +34,42 @@ export const checkWalletConnection = async (
     : await isErgoDappWalletConnected();
 };
 
+
+const waitForWalletExtension = async (maxWaitMs: number = 3000): Promise<boolean> => {
+  const startTime = Date.now();
+  const pollInterval = 100; // Check every 100ms
+
+  while (Date.now() - startTime < maxWaitMs) {
+    if ((window as any).ergoConnector?.nautilus) {
+      return true;
+    }
+    // Wait before next check
+    await new Promise(resolve => setTimeout(resolve, pollInterval));
+  }
+  
+  return false;
+};
+
 export const getWalletConnection = async () => {
-  if ((window as any).ergoConnector) {
-    if ((window as any).ergoConnector.nautilus) {
-      // check if Nautilus Wallet is available
+  // First, wait for the wallet extension to load (if it's installed)
+  const walletAvailable = await waitForWalletExtension();
+  
+  if (!walletAvailable) {
+    // After waiting, if still not available, wallet is not installed
+    toast.warn("Click me to install Nautilus Ergo Wallet", installNautilus);
+    return false;
+  }
+
+  // Wallet extension is available, try to connect
+  if ((window as any).ergoConnector?.nautilus) {
+    try {
       return await (window as any).ergoConnector.nautilus.connect();
-    } else {
+    } catch (error) {
+      console.error("Failed to connect to Nautilus wallet:", error);
       return false;
     }
   }
-  toast.warn("Click me to install Nautilus Ergo Wallet", installNautilus);
+  
   return false;
 };
 
@@ -86,10 +112,33 @@ export const signAndSubmitTx = async (
     throw error;
   }
 
-  const hash = await ergo!.submit_tx(signedTransaction);
-  console.log("tx hash:", hash);
-  toast.dismiss();
-  txSubmmited(hash, isMainnet);
+  // Add error handling for transaction broadcasting
+  try {
+    const hash = await ergo!.submit_tx(signedTransaction);
+    console.log("tx hash:", hash);
+    toast.dismiss();
+    txSubmmited(hash, isMainnet);
+  } catch (error) {
+    console.error("Transaction broadcasting failed:", error);
+    toast.dismiss();
+    
+    // Extract error message if available
+    let errorMessage = "Transaction broadcasting failed";
+    if (error instanceof Error) {
+      errorMessage = error.message || errorMessage;
+    } else if (typeof error === "string") {
+      errorMessage = error;
+    } else if (error && typeof error === "object" && "message" in error) {
+      //@ts-ignore
+      errorMessage = error.message;
+    }
+    
+    toast.error(
+      `Transaction failed: ${errorMessage}`,
+      noti_option_close("try-again")
+    );
+    throw error;
+  }
 };
 
 export function outputInfoToErgoTransactionOutput(
@@ -145,7 +194,6 @@ export const ergsToNanoErgs = (ergs: number) => {
 export const UIFriendlyValue = (input: number, divisor?: number) => {
   return (input / Math.pow(10, divisor ?? 9));
 }
-
 
 export const APIFriendlyValue = (input: number, divisor?: number) => {
   return input * Math.pow(10, divisor ?? 9);
