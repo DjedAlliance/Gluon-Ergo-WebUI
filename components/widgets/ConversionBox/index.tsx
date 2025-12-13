@@ -142,15 +142,10 @@ export const ConversionBox = ({
                 <div className={"flex px-3 items-center"}>
                   <input
                     type="number"
-                    value={UIFriendlyValue(Math.max(0, asset.price))}
+                    value={UIFriendlyValue(asset.price)}
                     className={"bg-transparent text-2xl text-graytext"}
                     disabled={true}
                   />
-                  {asset.price < 0 && (
-                    <p className="text-red-500 text-sm ml-2">
-                      Invalid amount: Please reduce your input volume.
-                    </p>
-                  )}
                   <p
                     id="payment-amount-static"
                     className={classNames(
