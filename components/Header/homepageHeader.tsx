@@ -17,9 +17,16 @@ const HomepageHeader = (props: IProps) => {
     <header className="grid grid-cols-6 items-center mx-3 py-4">
       <div className="col-span-3 items-center space-x-4 content-center text-lg flex">
         {/* Top Left Section */}
-        <Link className="ml-3 mr-2" href={"/"}>
-          <Image src={GoldLogoIcon} alt="logo" width="120" height="32" />
-        </Link>
+        <Link href="/" className="ml-4 flex items-center">
+  <Image
+    src={GoldLogoIcon}
+    alt="Gluon Gold logo"
+    width={140}        // ⬅ bigger logo
+    height={40}
+    priority
+  />
+</Link>
+
         <div className="hidden md:block flex flex-row space-x-5 pl-2">
           <Link
             href={applicationConfig.social.docs}
@@ -57,16 +64,16 @@ const HomepageHeader = (props: IProps) => {
         </div>
       </div>
       <div className="flex items-center col-span-3 flex-row space-x-4 justify-end">
-        {/* Top Right Section */}
-        <Link
-          href="/app/fission"
-          className={classNames(
-            "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-2"
-          )}
-        >
-          Launch App
-        </Link>
-      </div>
+  <Link
+    href="/app/fission"
+    className={classNames(
+      "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-2"
+    )}
+  >
+    Launch App
+  </Link>
+</div>
+
     </header>
   );
 };

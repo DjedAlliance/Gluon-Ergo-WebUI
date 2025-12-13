@@ -31,36 +31,39 @@ import { applicationConfig } from "../SocialIcons";
 export default function HomePageContent() {
   const renderCallOut = () => {
     return (
-      <div className="flex flex-row items-center space-x-20">
-        <div className="space-y-10">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-medium">{callOutTitle}</h1>
-            <div>{callOutDesc}</div>
-          </div>
-          <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4">
-            <Link
-              href="/app/fission"
-              className={classNames(
-                "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-3 text-center"
-              )}
-            >
-              Launch App
-            </Link>
-            <Link
-              href={applicationConfig.social.docs}
-              className={classNames(
-                "px-6 bg-transparent text-sm text-white rounded-md text-purplemist border font-medium py-3 text-center"
-              )}
-            >
-              Read Docs
-            </Link>
-          </div>
-        </div>
-        <div>
-          <CalloutGraphic />
-        </div>
-      </div>
-    );
+      <div className="flex flex-row items-center gap-12 max-w-5xl mx-auto px-6">
+  <div className="space-y-10">
+    <div className="space-y-2">
+      <h1 className="text-4xl font-medium">{callOutTitle}</h1>
+      <div>{callOutDesc}</div>
+    </div>
+
+    <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4">
+      <Link
+        href="/app/fission"
+        className={classNames(
+          "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-3 text-center"
+        )}
+      >
+        Launch App
+      </Link>
+
+      <Link
+        href={applicationConfig.social.docs}
+        className={classNames(
+          "px-6 bg-transparent text-sm text-white rounded-md border font-medium py-3 text-center"
+        )}
+      >
+        Read Docs
+      </Link>
+    </div>
+  </div>
+
+  <div>
+    <CalloutGraphic />
+  </div>
+</div>
+    )
   };
 
   const renderInfo = () => {
