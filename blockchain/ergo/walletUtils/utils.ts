@@ -27,11 +27,19 @@ export const isErgoDappWalletConnected = async () => {
 export const checkWalletConnection = async (
   walletConfig: walletLocalStorage | undefined
 ) => {
-  return walletConfig
-    ? walletConfig.walletName === "ergopay"
-      ? true
-      : await isErgoDappWalletConnected()
-    : await isErgoDappWalletConnected();
+  if (walletConfig?.walletName === "ergopay") {
+    return true;
+  }
+
+  if (await isErgoDappWalletConnected()) {
+    return true;
+  }
+
+  if ((window as any).ergoConnector?.nautilus) {
+    return await (window as any).ergoConnector.nautilus.connect();
+  }
+
+  return false;
 };
 
 export const getWalletConnection = async () => {
