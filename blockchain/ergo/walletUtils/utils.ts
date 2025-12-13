@@ -12,6 +12,7 @@ import {
   RegisterType,
 } from "@/blockchain/ergo/explorerApi";
 import { ErgoTransactionOutput, Registers } from "@/types/nodeApi";
+import { getUnConfirmedOrConfirmedTx } from "@/blockchain/ergo/apiHelper";
 
 export const isErgoDappWalletConnected = async () => {
   if ((window as any).ergoConnector) {
@@ -86,10 +87,58 @@ export const signAndSubmitTx = async (
     throw error;
   }
 
-  const hash = await ergo!.submit_tx(signedTransaction);
-  console.log("tx hash:", hash);
+  let hash: string;
+  try {
+    hash = await ergo!.submit_tx(signedTransaction);
+    console.log("tx hash:", hash);
+  } catch (error) {
+    console.log("Error submitting transaction:", error);
+    toast.dismiss();
+    toast.error(
+      "Failed to broadcast transaction. Please try again.",
+      noti_option_close("broadcast-failed")
+    );
+    return;
+  }
+
+  // Verify the transaction was actually broadcast by checking if it exists
+  // This prevents showing success when the transaction fails (e.g., double-spending)
+  toast.update(txBuilding_noti, {
+    render: "Verifying transaction broadcast...",
+    type: "info",
+    isLoading: true,
+    autoClose: false,
+  });
+
+  const maxAttempts = 5; // Check for up to 15 seconds (5 attempts * 3 seconds)
+  let attempts = 0;
+  let transactionFound = false;
+
+  while (attempts < maxAttempts && !transactionFound) {
+    await new Promise((resolve) => setTimeout(resolve, 3000)); // Wait 3 seconds between checks
+    
+    try {
+      const response = await getUnConfirmedOrConfirmedTx(hash, isMainnet);
+      if (response && Object.keys(response).length !== 0) {
+        transactionFound = true;
+      }
+    } catch (error) {
+      console.log("Error checking transaction:", error);
+    }
+    
+    attempts++;
+  }
+
   toast.dismiss();
-  txSubmmited(hash, isMainnet);
+  
+  if (transactionFound) {
+    txSubmmited(hash, isMainnet);
+  } else {
+    toast.error(
+      "Transaction broadcast failed. The transaction may have been rejected (e.g., double-spending).",
+      noti_option_close("broadcast-verification-failed")
+    );
+  }
 };
 
 export function outputInfoToErgoTransactionOutput(
