@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Footer from "@/components/Footer";
+// Footer removed for mobile UX change
 
 import classNames from "classnames";
 import { useRouter } from "next/router";
@@ -29,7 +29,6 @@ export default function HomePage({ children }: AppPageProps) {
           {children}
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
