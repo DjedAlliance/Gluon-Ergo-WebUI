@@ -17,7 +17,8 @@ const TokenContainer: React.FC<TokenContainerProps> = ({
   currentPage,
 }) => {
   return (
-    <div>
+   
+    <div className="h-[55vh] overflow-y-auto md:h-auto md:overflow-visible">
       <div className="flex md:hidden text-2xl py-2">{currentPage}</div>
       <TokenInfo
         tokenName={tokenName}
