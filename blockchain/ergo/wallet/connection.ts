@@ -8,20 +8,49 @@ import { ErgoAddress, Network } from '@fleet-sdk/core';
 
 export class WrongNetworkException extends Error { }
 
+/**
+ * Wait for wallet extension to be injected into the page
+ * Browser extensions load asynchronously, so we need to poll for availability
+ */
+const waitForWalletExtension = async (maxWaitMs: number = 3000): Promise<boolean> => {
+  const startTime = Date.now();
+  const pollInterval = 100; // Check every 100ms
 
+  while (Date.now() - startTime < maxWaitMs) {
+    if ((window as any).ergoConnector?.nautilus) {
+      return true;
+    }
+    // Wait before next check
+    await new Promise(resolve => setTimeout(resolve, pollInterval));
+  }
+  
+  return false;
+};
 
 export async function connectNautilusWallet(setWalletConnected: React.Dispatch<React.SetStateAction<boolean | undefined>>, walletName: string | undefined, setWalletName: React.Dispatch<React.SetStateAction<string | undefined>>, setWalletAddress: React.Dispatch<React.SetStateAction<string[] | undefined>>, setIsLoading: React.Dispatch<React.SetStateAction<boolean>>, isMainnet: boolean): Promise<void> {
   setIsLoading(true);
 
-  if (!ergoConnector) {
+  // Wait for wallet extension to load before checking
+  const walletAvailable = await waitForWalletExtension();
+
+  if (!walletAvailable) {
     setIsLoading(false);
-    toast.warn('Click me to get nautilus!', noti_option_close);
+    toast.warn('Nautilus wallet not found. Click to install!', {
+      ...noti_option_close('nautilus-not-found'),
+      onClick: () => window.open('https://chrome.google.com/webstore/detail/nautilus-wallet/gjlmehlldlphhljhpnlddaodbjjcchai/', '_blank'),
+    });
     return;
   }
 
-  if (!(ergoConnector!.nautilus)) {
+  const ergoConnector = (window as any).ergoConnector;
+  const ergo = (window as any).ergo;
+
+  if (!(ergoConnector?.nautilus)) {
     setIsLoading(false);
-    toast.warn('Click me to get nautilus!', noti_option_close);
+    toast.warn('Nautilus wallet not found. Click to install!', {
+      ...noti_option_close('nautilus-not-found'),
+      onClick: () => window.open('https://chrome.google.com/webstore/detail/nautilus-wallet/gjlmehlldlphhljhpnlddaodbjjcchai/', '_blank'),
+    });
     return;
   }
 
@@ -88,6 +117,8 @@ export async function connectNautilusWallet(setWalletConnected: React.Dispatch<R
       throw error;
     } else {
       // Handle other errors
+      console.error("Failed to connect Nautilus wallet:", error);
+      setIsLoading(false);
     }
   }
 }
@@ -124,7 +155,10 @@ export function disconnectWallet(setWalletConnected: React.Dispatch<React.SetSta
   setWalletAddress(undefined);
 
   if (walletName && walletName === 'nautilus') {
-    ergoConnector!.nautilus!.disconnect();
+    const ergoConnector = (window as any).ergoConnector;
+    if (ergoConnector?.nautilus) {
+      ergoConnector.nautilus.disconnect();
+    }
   }
 
 }
