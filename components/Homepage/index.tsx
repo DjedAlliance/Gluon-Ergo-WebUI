@@ -40,6 +40,7 @@ export default function HomePageContent() {
           <div className="flex flex-col lg:flex-row space-y-4 lg:space-y-0 lg:space-x-4">
             <Link
               href="/app/fission"
+              target="_blank"
               className={classNames(
                 "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-3 text-center"
               )}
@@ -134,6 +135,7 @@ export default function HomePageContent() {
 
         <Link
           href="/app/fission"
+          target="_blank"
           className={classNames(
             "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-3 text-center"
           )}
