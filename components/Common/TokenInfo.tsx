@@ -20,7 +20,7 @@ const TokenInfo: React.FC<TokenInfoProps> = ({
         <h4 className="font-thin text-md">{tokenName}</h4>
         <div />
       </div>
-      {/* <p>{description}</p> */}
+      {description && <p className="text-sm text-gray-400 mt-2">{description}</p>}
     </div>
   );
 };

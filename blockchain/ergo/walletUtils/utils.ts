@@ -70,9 +70,9 @@ export const signAndSubmitTx = async (
     signedTransaction = await ergo!.sign_tx(unsignedTransaction);
 
     toast.update(txBuilding_noti, {
-      render: "Transaction signed successfully",
-      type: "success",
-      isLoading: false,
+      render: "Transaction signed, submitting to blockchain...",
+      type: "info",
+      isLoading: true,
       autoClose: false,
     });
   } catch (error) {
@@ -83,13 +83,40 @@ export const signAndSubmitTx = async (
       toast.warn("Transaction canceled by user", noti_option_close("try-again"));
       return;
     }
+    toast.dismiss();
     throw error;
   }
 
-  const hash = await ergo!.submit_tx(signedTransaction);
-  console.log("tx hash:", hash);
-  toast.dismiss();
-  txSubmmited(hash, isMainnet);
+  try {
+    const hash = await ergo!.submit_tx(signedTransaction);
+    console.log("tx hash:", hash);
+    toast.dismiss();
+    txSubmmited(hash, isMainnet);
+  } catch (error) {
+    console.error("Transaction submission failed:", error);
+    toast.dismiss();
+
+    // Extract error message if available
+    let errorMessage = "Transaction submission failed";
+    //@ts-ignore
+    if (error?.message) {
+      //@ts-ignore
+      const msg = error.message.toLowerCase();
+      if (msg.includes("double spend") || msg.includes("double-spend")) {
+        errorMessage = "Transaction failed: Double-spending detected";
+      } else if (msg.includes("insufficient") || msg.includes("balance")) {
+        errorMessage = "Transaction failed: Insufficient balance";
+      } else if (msg.includes("invalid")) {
+        errorMessage = "Transaction failed: Invalid transaction";
+      } else {
+        //@ts-ignore
+        errorMessage = `Transaction failed: ${error.message}`;
+      }
+    }
+
+    toast.error(errorMessage, noti_option_close("tx-failed"));
+    throw error;
+  }
 };
 
 export function outputInfoToErgoTransactionOutput(
@@ -139,7 +166,7 @@ export const nanoErgsToErgs = (nanoErgs: number) => {
 }
 
 export const ergsToNanoErgs = (ergs: number) => {
-  return ergs * Math.pow(10,9);
+  return ergs * Math.pow(10, 9);
 }
 
 export const UIFriendlyValue = (input: number, divisor?: number) => {

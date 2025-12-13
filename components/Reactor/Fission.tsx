@@ -93,13 +93,13 @@ export const Fission = () => {
 
     const inputs = isErgoPay
       ? (
-          await explorerClient(
-            isMainnet
-          ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
-        )
-          .data!.filter((item) => item.address === changeAddress)
-          .map(outputInfoToErgoTransactionOutput)
-          .map((item) => item as unknown as Box<Amount>)
+        await explorerClient(
+          isMainnet
+        ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
+      )
+        .data!.filter((item) => item.address === changeAddress)
+        .map(outputInfoToErgoTransactionOutput)
+        .map((item) => item as unknown as Box<Amount>)
       : await ergo!.get_utxos();
 
     let receiverErgoTree = ErgoAddress.fromBase58(
@@ -152,7 +152,7 @@ export const Fission = () => {
         return;
       }
 
-      signAndSubmitTx(unsignedTransaction, ergo, txBuilding_noti, isMainnet);
+      await signAndSubmitTx(unsignedTransaction, ergo, txBuilding_noti, isMainnet);
     } catch (error) {
       console.log(error);
       toast.dismiss();
@@ -162,7 +162,7 @@ export const Fission = () => {
   };
 
   const tokenName = "Split ERG into GAU stable coin and GAUC volatile coin";
-  const description = "";
+  const description = "GAU is a stable coin pegged to gold (1 GAU ≈ 1 gram of gold). GAUC is a volatile coin that captures upside potential. Split your ERG to get both stability and growth exposure.";
   const logoUrl = "https://cryptologos.cc/logos/ergo-erg-logo.png?v=029"; // Replace with your actual logo path
 
   return (

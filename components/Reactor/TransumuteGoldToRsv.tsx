@@ -97,13 +97,13 @@ const TransmuteGoldToRsv = () => {
 
     const inputs = isErgoPay
       ? (
-          await explorerClient(
-            isMainnet
-          ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
-        )
-          .data!.filter((item) => item.address === changeAddress)
-          .map(outputInfoToErgoTransactionOutput)
-          .map((item) => item as unknown as Box<Amount>)
+        await explorerClient(
+          isMainnet
+        ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
+      )
+        .data!.filter((item) => item.address === changeAddress)
+        .map(outputInfoToErgoTransactionOutput)
+        .map((item) => item as unknown as Box<Amount>)
       : await ergo!.get_utxos();
 
     let receiverErgoTree = ErgoAddress.fromBase58(
@@ -155,7 +155,7 @@ const TransmuteGoldToRsv = () => {
         return;
       }
 
-      signAndSubmitTx(unsignedTransaction, ergo, txBuilding_noti, isMainnet);
+      await signAndSubmitTx(unsignedTransaction, ergo, txBuilding_noti, isMainnet);
     } catch (error) {
       console.log(error);
       toast.dismiss();

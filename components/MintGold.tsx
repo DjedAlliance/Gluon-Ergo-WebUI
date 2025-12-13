@@ -87,13 +87,13 @@ const MintGold = () => {
 
     const inputs = isErgoPay
       ? (
-          await explorerClient(
-            isMainnet
-          ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
-        )
-          .data!.filter((item) => item.address === changeAddress)
-          .map(outputInfoToErgoTransactionOutput)
-          .map((item) => item as unknown as Box<Amount>)
+        await explorerClient(
+          isMainnet
+        ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
+      )
+        .data!.filter((item) => item.address === changeAddress)
+        .map(outputInfoToErgoTransactionOutput)
+        .map((item) => item as unknown as Box<Amount>)
       : await ergo!.get_utxos();
 
     let receiverErgoTree = ErgoAddress.fromBase58(
@@ -148,9 +148,9 @@ const MintGold = () => {
         return;
       }
 
-      unsignedTransaction.forEach((element: any) => {
-        signAndSubmitTx(element, ergo, txBuilding_noti, isMainnet);
-      });
+      for (const element of unsignedTransaction) {
+        await signAndSubmitTx(element, ergo, txBuilding_noti, isMainnet);
+      }
     } catch (error) {
       console.log(error);
       toast.dismiss();
