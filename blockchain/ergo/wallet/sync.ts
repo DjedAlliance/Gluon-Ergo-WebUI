@@ -76,20 +76,36 @@ const fetchTokenMetadata = async (addresses: string[], explorerApiClient: any, u
 };
 
 export async function syncErgBalance(adddress: string[], explorerClient: any, usdOracle: number, setErgBalance: React.Dispatch<React.SetStateAction<string>>, setErgUSDValue: React.Dispatch<React.SetStateAction<string>>): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    const balances = await Promise.all(adddress.map(async (address: string) => { 
+      try {
+        const response = await explorerClient.getApiV1AddressesP1BalanceConfirmed(address);
+        return BigInt(response?.data?.nanoErgs || 0); 
+      } catch (err) {
+        console.error('Error fetching balance for address:', address, err);
+        return BigInt(0);
+      }
+    }));
+    const totalBalance = balances.reduce((acc, curr) => acc + curr, BigInt(0));
 
-  const balances = await Promise.all(adddress.map(async (address: string) => { return BigInt((await explorerClient.getApiV1AddressesP1BalanceConfirmed(address)).data.nanoErgs); }));
-  const totalBalance = balances.reduce((acc, curr) => acc + curr, BigInt(0));
+    setErgBalance(totalBalance.toString());
 
-  setErgBalance(totalBalance.toString());
+    const erg = parseInt(totalBalance.toString()) * 10 ** -9;
+    const ergUSD = getERGUSD(erg, usdOracle).toFixed(2);
 
-  const erg = parseInt(totalBalance.toString()) * 10 ** -9;
-  const ergUSD = getERGUSD(erg, usdOracle).toFixed(2);
-
-  setErgUSDValue(ergUSD)
-
+    setErgUSDValue(ergUSD);
+  } catch (error) {
+    console.error('Error syncing ERG balance:', error);
+  }
 }
 
 export async function syncAssetBalance(addresses: string[], explorerApiClient: any, usdOracle: number, setWalletAssets: React.Dispatch<React.SetStateAction<Token[]>>): Promise<void> {
-      const walletAssets = await fetchTokenMetadata(addresses, explorerApiClient, usdOracle);
-      setWalletAssets(walletAssets);
+  if (typeof window === 'undefined') return;
+  try {
+    const walletAssets = await fetchTokenMetadata(addresses, explorerApiClient, usdOracle);
+    setWalletAssets(walletAssets);
+  } catch (error) {
+    console.error('Error syncing asset balance:', error);
+  }
 }

@@ -62,7 +62,7 @@ function classNames(...classes: any) {
 
 const ConnectWallet: React.FC<IProps> = (props) => {
   const { socket } = props;
-  const { walletAssets, setWalletAssets } = useContext(AppContext);
+  const { walletAssets, setWalletAssets, ergBalance, setErgBalance, ergUSDValue, setErgUSDValue } = useContext(AppContext);
 
   const [activeTabValue, setActiveTabValue] = useState("1"); // Initial value for desktop
 
@@ -109,8 +109,6 @@ const ConnectWallet: React.FC<IProps> = (props) => {
 
   const [explorerApiClient, setExplorerApiClient] = useState<any>(null);
   const [usdOracle, setUsdOracle] = useState<number>(0);
-  const [ergBalance, setErgBalance] = useState<string>("0");
-  const [ergUSDValue, setErgUSDValue] = useState<any>("0");
   const [isEyeOpen, setEyeOpen] = useState<boolean | undefined>(false);
 
   useEffect(() => {
@@ -142,6 +140,17 @@ const ConnectWallet: React.FC<IProps> = (props) => {
       };
     }
   }, [walletConnected]);
+
+  useEffect(() => {
+    const handleFocus = () => {
+      if (walletConnected && walletAddress && usdOracle > 0) {
+        syncWallet(usdOracle);
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [walletConnected, walletAddress, usdOracle]);
 
   useEffect(() => {
     const isMainnet = localStorage.getItem("IsMainnet")
