@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import classNames from "classnames";
 import NetworkPicker from "../wallet/NetworkPicker";
+import SocialLinks from "@/components/SocialIcons";
+import KnowYourAssumptionsModal from "@/components/KnowYourAssumptionsModal";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/20/solid";
 import { grayButtonsBg, whiteTextsButtons } from "./genericClassNames";
 import { Dialog, DialogPanel } from "@headlessui/react";
@@ -21,6 +23,7 @@ const Header = (props: IProps) => {
   const { currentHref, socket } = props;
   const [isMobileMenuOpen, setIsMobileMenuOpen] =
     React.useState<boolean>(false);
+  const [isKyaOpen, setIsKyaOpen] = React.useState<boolean>(false);
 
   const renderMobileView = () => {
     return (
@@ -44,6 +47,7 @@ const Header = (props: IProps) => {
 
   const renderDialog = () => {
     return (
+      <>
       <Dialog
         className="lg:hidden"
         open={isMobileMenuOpen}
@@ -99,7 +103,7 @@ const Header = (props: IProps) => {
                       "hover:text-cowboy"
                     )}
                   >
-                    Transmute to Gold
+                    To Gold
                   </Link>
                   <Link
                     href="transmuteFromGold"
@@ -110,7 +114,7 @@ const Header = (props: IProps) => {
                       "hover:text-cowboy"
                     )}
                   >
-                    Transmute from Gold
+                    From Gold
                   </Link>
                 </div>
                 <div className="w-full bg-neutraldark h-0.5 mb-5" />
@@ -118,11 +122,27 @@ const Header = (props: IProps) => {
                   <NetworkPicker />
                   <ConnectWallet socket={socket} />
                 </div>
+                <div className="mt-4">
+                  <SocialLinks />
+                </div>
+                <div className="mt-4">
+                  <button
+                    className="text-white bg-transparent border rounded px-3 py-2"
+                    onClick={() => setIsKyaOpen(true)}
+                  >
+                    KYA
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </DialogPanel>
       </Dialog>
+      <KnowYourAssumptionsModal
+        isOpen={isKyaOpen}
+        setIsOpen={() => setIsKyaOpen(false)}
+      />
+      </>
     );
   };
 

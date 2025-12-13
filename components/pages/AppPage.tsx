@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Footer from "@/components/Footer";
+// Footer removed for mobile UX change
 
 import s from "@/styles/general.module.css";
 import { useEffect, useState } from "react";
@@ -83,7 +83,6 @@ export default function AppPage({ children }: AppPageProps) {
           {children}
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
