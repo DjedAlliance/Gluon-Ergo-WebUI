@@ -7,6 +7,9 @@ import { FC, useEffect, useState } from "react";
 import FeesAndSlippage from "../shared/FeesAndSlippage";
 import { rateLimitedCoinGeckoERGUSD } from "@/blockchain/ergo/wallet/utils";
 import ErrorComponent from "../shared/ErrorComponent";
+import { getFissionPrice } from "@/blockchain/ergo/apiHelper";
+import { ergsToNanoErgs, UIFriendlyValue } from "@/blockchain/ergo/walletUtils/utils";
+import { getNeutronId, getProtonId } from "@/common/constants";
 
 interface FissionTabProps {
   handleSubmit: any;
@@ -33,6 +36,9 @@ const FissionTab: FC<FissionTabProps> = ({
   currentPage,
 }) => {
   const [exchangeRate, setExchangeRate] = useState(0);
+  const [fissionRatio, setFissionRatio] = useState<string>("");
+  const [neutronAmount, setNeutronAmount] = useState(0);
+  const [protonAmount, setProtonAmount] = useState(0);
 
   useEffect(() => {
     const fetchRate = async () => {
@@ -42,6 +48,56 @@ const FissionTab: FC<FissionTabProps> = ({
     };
     fetchRate();
   }, []);
+
+  useEffect(() => {
+    const fetchFissionRatio = async () => {
+      if (!amount || amount <= 0) {
+        setFissionRatio("");
+        setNeutronAmount(0);
+        setProtonAmount(0);
+        return;
+      }
+
+      try {
+        const inputValue = ergsToNanoErgs(amount);
+        const price = await getFissionPrice(isMainnet, inputValue);
+        
+        const neutronId = getNeutronId(isMainnet);
+        const protonId = getProtonId(isMainnet);
+
+        // Find neutron (GAU) data
+        const neutron = price.data.find(
+          (item: { id: string }) => item.id === neutronId
+        );
+        const neutronPrice = neutron ? neutron.price : 0;
+
+        // Find proton (GAUC) data
+        const proton = price.data.find(
+          (item: { id: string }) => item.id === protonId
+        );
+        const protonPrice = proton ? proton.price : 0;
+
+        const neutronAmountUI = UIFriendlyValue(neutronPrice);
+        const protonAmountUI = UIFriendlyValue(protonPrice);
+
+        setNeutronAmount(neutronAmountUI);
+        setProtonAmount(protonAmountUI);
+
+        // Calculate ratio (normalize to 1 : x format)
+        if (neutronAmountUI > 0 && protonAmountUI > 0) {
+          const ratio = protonAmountUI / neutronAmountUI;
+          setFissionRatio(`1 : ${ratio.toFixed(4)}`);
+        } else {
+          setFissionRatio("");
+        }
+      } catch (error) {
+        console.error("Error fetching fission ratio:", error);
+        setFissionRatio("");
+      }
+    };
+
+    fetchFissionRatio();
+  }, [amount, isMainnet]);
 
   const convertedAmount = amount * exchangeRate;
 
@@ -63,7 +119,7 @@ const FissionTab: FC<FissionTabProps> = ({
                 Balance: {maxAmount ?? 0} {currencyShown}{" "}
               </p>
               <p
-                className={"bg-gluongold/50 px-2 py-0.5 rounded-lg"}
+                className={"bg-gluongold/50 px-2 py-0.5 rounded-lg cursor-pointer"}
                 onClick={() => setAmount(maxAmount)}
               >
                 {" "}
@@ -83,22 +139,19 @@ const FissionTab: FC<FissionTabProps> = ({
               {currencyShown}
             </p>
           </div>
-          {/* <div className={styles.detailContainerRow}>
-            <div className={styles.walletBalance}>
-              Balance:{" "}
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setAmount(maxAmount);
-                }}
-              >
-                ${convertedAmount.toFixed(2)}
-              </a>
-            </div>
-          </div> */}
         </div>
       </div>
+
+      {/* Fission Ratio Display */}
+      {fissionRatio && (
+        <div className="flex items-center justify-center py-2 px-4 bg-gray-800/30 rounded-lg border border-gray-700/50">
+          <div className="flex items-center space-x-2 text-sm">
+            <span className="text-graytext">Fission Ratio (GAU : GAUC):</span>
+            <span className="font-semibold text-gluonold">{fissionRatio}</span>
+          </div>
+        </div>
+      )}
+
       <ErrorComponent isError={isError} amount={amount} maxAmount={maxAmount} />
       <Image src={ArrowDownIcon} alt="arrow down" width="28" height="28" />
       <ConversionBox
