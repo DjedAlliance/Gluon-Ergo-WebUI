@@ -131,7 +131,7 @@ const Header = (props: IProps) => {
       <div className="col-span-3 items-center space-x-4 content-center text-lg flex">
         {/* Top Left Section */}
         <Link className="ml-3 mr-2" href={"/"}>
-          <Image src={GoldLogoIcon} alt="logo" width="120" height="32" />
+          <Image src={GoldLogoIcon} alt="logo" width={160} height={44} />
         </Link>
         <div className="hidden sm:block flex flex-row space-x-5 pl-2">
           <Link

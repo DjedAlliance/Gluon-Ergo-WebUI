@@ -1,5 +1,5 @@
 import React from "react";
-// import "./TokenInfo.css";
+import "@/styles/TokenInfo.css";
 
 interface TokenInfoProps {
   tokenName: string;
@@ -15,9 +15,9 @@ const TokenInfo: React.FC<TokenInfoProps> = ({
   return (
     <div className="pb-3 pt-4">
       <div className="header-info">
-        {/* this is where the logo will go*/}
-        {/* <img src={logoUrl} alt={`${tokenName} logo`} className="token-logo" /> */}
-        <h4 className="font-thin text-md">{tokenName}</h4>
+        {/* logo */}
+        <img src={logoUrl} alt={`${tokenName} logo`} className="token-logo" />
+        <h4 className="font-thin text-md token-name">{tokenName}</h4>
         <div />
       </div>
       {/* <p>{description}</p> */}
