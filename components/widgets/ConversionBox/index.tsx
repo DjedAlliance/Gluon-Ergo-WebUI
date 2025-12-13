@@ -139,31 +139,36 @@ export const ConversionBox = ({
                     </div>
                   )}
                 </div>
-                <div className={"flex px-3 items-center"}>
-                  <input
-                    type="number"
-                    value={UIFriendlyValue(asset.price)}
-                    className={"bg-transparent text-2xl text-graytext"}
-                    disabled={true}
-                  />
-                  <p
-                    id="payment-amount-static"
-                    className={classNames(
-                      "text-2xl",
-                      styles.detailContainerCurrencyDisabled
-                    )}
-                  >
-                    {(() => {
-                      if (asset.assetName?.toLocaleLowerCase() === "neutron") {
-                        asset.assetName = "GAU";
-                      } else if (
-                        asset.assetName?.toLocaleLowerCase() === "proton"
-                      ) {
-                        asset.assetName = "GAUC";
-                      }
-                      return asset.assetName;
-                    })()}
-                  </p>
+                <div className={"flex flex-col"}>
+                  <div className={"flex px-3 items-center"}>
+                    <input
+                      type="number"
+                      value={UIFriendlyValue(asset.price)}
+                      className={"bg-transparent text-2xl text-graytext"}
+                      disabled={true}
+                    />
+                    <p
+                      id="payment-amount-static"
+                      className={classNames(
+                        "text-2xl",
+                        styles.detailContainerCurrencyDisabled
+                      )}
+                    >
+                      {(() => {
+                        if (asset.assetName?.toLocaleLowerCase() === "neutron") {
+                          asset.assetName = "GAU";
+                        } else if (
+                          asset.assetName?.toLocaleLowerCase() === "proton"
+                        ) {
+                          asset.assetName = "GAUC";
+                        }
+                        return asset.assetName;
+                      })()}
+                    </p>
+                  </div>
+                  {asset.assetName === "GAU" && (
+                    <p className="text-xs text-graytext px-3">≈ {UIFriendlyValue(asset.price)} grams of gold</p>
+                  )}
                 </div>
                 {/* <div className={styles.detailContainerRow}>
                   <div className={styles.walletBalance}>
