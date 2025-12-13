@@ -24,6 +24,8 @@ const ErgoPayWalletModal = ({ isModalOpen, setIsModalOpen, ergoPayLink, txid, is
                     clearInterval(txIntervalId);
                     toast.dismiss();
                     txSubmmited(txid, isMainnet);
+                    setIsModalOpen(false);
+                    window.document.documentElement.classList.remove('overflow-hidden');
                 }
             }, 3000)
         }
@@ -35,7 +37,8 @@ const ErgoPayWalletModal = ({ isModalOpen, setIsModalOpen, ergoPayLink, txid, is
         return () => {
             if(txIntervalId) clearInterval(txIntervalId);
         }
-    }, [isModalOpen, txid, isMainnet]);
+    }, [isModalOpen, txid, isMainnet, setIsModalOpen]);
+    
     const handleCopyText = (e: any) => {
         toast.success('Address successfully copied!', toaster_copy_text);
     };
