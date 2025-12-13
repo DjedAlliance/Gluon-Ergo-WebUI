@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getLimitedUtxos } from "@/blockchain/ergo/walletUtils/utils";
 import {
   EXPLORER_API_URL,
   explorerClient,
@@ -126,7 +127,14 @@ export const Fusion = () => {
           .data!.filter((item) => item.address === changeAddress)
           .map(outputInfoToErgoTransactionOutput)
           .map((item) => item as unknown as Box<Amount>)
-      : await ergo!.get_utxos();
+      : await getLimitedUtxos(
+          isErgoPay,
+          ergo,
+          changeAddress,
+          isMainnet,
+          explorerClient,
+          30 // Limit to 30 UTXOs for fusion operations
+        );
 
     let receiverErgoTree = ErgoAddress.fromBase58(
       String(changeAddress)

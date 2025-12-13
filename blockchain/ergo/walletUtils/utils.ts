@@ -12,6 +12,7 @@ import {
   RegisterType,
 } from "@/blockchain/ergo/explorerApi";
 import { ErgoTransactionOutput, Registers } from "@/types/nodeApi";
+import { Amount, Box } from "@fleet-sdk/core";
 
 export const isErgoDappWalletConnected = async () => {
   if ((window as any).ergoConnector) {
@@ -150,3 +151,48 @@ export const UIFriendlyValue = (input: number, divisor?: number) => {
 export const APIFriendlyValue = (input: number, divisor?: number) => {
   return input * Math.pow(10, divisor ?? 9);
 }
+
+/**
+ * Fetch a limited number of UTXOs to avoid performance issues
+ * @param isErgoPay - Whether using ErgoPay wallet
+ * @param ergoWallet - Nautilus wallet instance
+ * @param changeAddress - User's address
+ * @param isMainnet - Network selection
+ * @param explorerClient - Explorer API client
+ * @param limit - Maximum number of UTXOs to fetch (default: 50)
+ * @returns Promise of Box array
+ */
+export const getLimitedUtxos = async (
+  isErgoPay: boolean,
+  ergoWallet: any,
+  changeAddress: string,
+  isMainnet: boolean,
+  explorerClient: any,
+  limit: number = 50
+): Promise<Box<Amount>[]> => {
+  if (isErgoPay) {
+    // For ErgoPay: use Explorer API with limit and offset
+    const response = await explorerClient(isMainnet).getApiV1BoxesUnspentByaddressP1(
+      changeAddress,
+      0, // offset
+      limit, // limit
+      "desc" // sortDirection - get newest/largest boxes first
+    );
+    
+    return response.data.items!
+      .filter((item: any) => item.address === changeAddress)
+      .map(outputInfoToErgoTransactionOutput)
+      .map((item: any) => item as unknown as Box<Amount>);
+  } else {
+    // For Nautilus wallet: use get_utxos with amount parameter if supported
+    // Nautilus may not support limiting, but we try to be defensive
+    try {
+      const utxos = await ergoWallet.get_utxos();
+      // Limit the UTXOs on client side if wallet doesn't support it
+      return utxos.slice(0, limit);
+    } catch (error) {
+      console.error("Error fetching UTXOs:", error);
+      throw error;
+    }
+  }
+};
