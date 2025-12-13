@@ -14,60 +14,49 @@ const HomepageHeader = (props: IProps) => {
   const router = useRouter();
 
   return (
-    <header className="grid grid-cols-6 items-center mx-3 py-4">
-      <div className="col-span-3 items-center space-x-4 content-center text-lg flex">
-        {/* Top Left Section */}
-        <Link className="ml-3 mr-2" href={"/"}>
-          <Image src={GoldLogoIcon} alt="logo" width="120" height="32" />
-        </Link>
-        <div className="hidden md:block flex flex-row space-x-5 pl-2">
-          <Link
-            href={applicationConfig.social.docs}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Docs
-          </Link>
-          <Link
-            href={applicationConfig.social.github}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Github
-          </Link>
-          <Link
-            href={applicationConfig.social.discord}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Discord
-          </Link>
-        </div>
-      </div>
-      <div className="flex items-center col-span-3 flex-row space-x-4 justify-end">
-        {/* Top Right Section */}
-        <Link
-          href="/app/fission"
-          className={classNames(
-            "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-2"
-          )}
-        >
-          Launch App
-        </Link>
-      </div>
-    </header>
+    <header className="flex items-center justify-between mx-4 py-3 whitespace-nowrap">
+  <div className="flex items-center gap-6 text-lg">
+    <Link href="/">
+      <Image src={GoldLogoIcon} alt="logo" width="160" height="40" priority />
+    </Link>
+
+    <div className="hidden md:flex items-center gap-5">
+      <Link
+        href={applicationConfig.social.docs}
+        className={classNames(
+          "text-sm transition-colors",
+          router.pathname === "/docs"
+            ? "text-green-500 font-medium"
+            : "text-gray-400 hover:text-yellow-400"
+        )}
+      >
+        Docs
+      </Link>
+
+      <Link
+        href={applicationConfig.social.github}
+        className="text-sm text-gray-400 hover:text-yellow-400 transition-colors"
+      >
+        GitHub
+      </Link>
+
+      <Link
+        href={applicationConfig.social.discord}
+        className="text-sm text-gray-400 hover:text-yellow-400 transition-colors"
+      >
+        Discord
+      </Link>
+    </div>
+  </div>
+
+  <Link
+    href="/app/fission"
+    className="px-4 py-1.5 bg-gluongold text-sm rounded-md text-purplemist font-medium"
+  >
+    Launch App
+  </Link>
+</header>
+
   );
 };
 
