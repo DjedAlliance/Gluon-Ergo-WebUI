@@ -32,7 +32,7 @@ export class NodeApi {
   }
 
   async getFusionPrice(ergAmount: number): Promise<any> {
-    const url = `${this.gluownNodeBaseURI}/fission/${ergAmount}`;
+    const url = `${this.gluownNodeBaseURI}/fusion/${ergAmount}`;
     return await axios.get(url);
   }
 
