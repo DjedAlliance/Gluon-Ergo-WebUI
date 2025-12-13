@@ -162,7 +162,11 @@ export const Fission = () => {
   };
 
   const tokenName = "Split ERG into GAU stable coin and GAUC volatile coin";
-  const description = "";
+  const description =
+    "Fission allows you to split ERG into two tokens:\n\n" +
+    "• GAU – a stable coin designed to maintain a stable value.\n" +
+    "• GAUC – a volatile reserve coin that absorbs price fluctuations and backs GAU.\n\n" +
+    "Together, these tokens maintain the stability of the system.";
   const logoUrl = "https://cryptologos.cc/logos/ergo-erg-logo.png?v=029"; // Replace with your actual logo path
 
   return (
