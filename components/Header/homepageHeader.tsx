@@ -1,74 +1,65 @@
+"use client";
+
 import React from "react";
 import GoldLogoIcon from "@/public/icons/gold-logo.svg";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { usePathname } from "next/navigation";
 import classNames from "classnames";
 import { applicationConfig } from "../SocialIcons";
 
 interface IProps {
-  currentHref: string;
+  currentHref?: string;
 }
 
-const HomepageHeader = (props: IProps) => {
-  const router = useRouter();
+const HomepageHeader = (_props: IProps) => {
+  const pathname = usePathname();
 
   return (
-    <header className="grid grid-cols-6 items-center mx-3 py-4">
-      <div className="col-span-3 items-center space-x-4 content-center text-lg flex">
-        {/* Top Left Section */}
-        <Link className="ml-3 mr-2" href={"/"}>
-          <Image src={GoldLogoIcon} alt="logo" width="120" height="32" />
+    <header className="flex items-center justify-between px-4 py-4">
+      {/* Left Section */}
+      <div className="flex items-center gap-4">
+        <Link href="/">
+          <Image
+            src={GoldLogoIcon}
+            alt="Djed"
+            className="h-10 w-auto sm:h-12"
+            priority
+          />
         </Link>
-        <div className="hidden md:block flex flex-row space-x-5 pl-2">
-          <Link
-            href={applicationConfig.social.docs}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Docs
-          </Link>
-          <Link
-            href={applicationConfig.social.github}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Github
-          </Link>
-          <Link
-            href={applicationConfig.social.discord}
-            className={classNames(
-              router.pathname === "/docs"
-                ? "text-gluongold font-medium"
-                : "font-thin text-gray-400",
-              "text-sm"
-            )}
-          >
-            Discord
-          </Link>
-        </div>
+
+        <nav className="hidden md:flex items-center gap-6">
+          {[
+            { label: "Docs", href: applicationConfig.social.docs },
+            { label: "Github", href: applicationConfig.social.github },
+            { label: "Discord", href: applicationConfig.social.discord },
+          ].map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={classNames(
+                pathname === item.href
+                  ? "text-yellow-500 font-medium"
+                  : "text-gray-500 hover:text-yellow-400",
+                "text-sm transition-colors"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </div>
-      <div className="flex items-center col-span-3 flex-row space-x-4 justify-end">
-        {/* Top Right Section */}
-        <Link
-          href="/app/fission"
-          className={classNames(
-            "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-2"
-          )}
-        >
-          Launch App
-        </Link>
-      </div>
+
+      {/* Right Section */}
+      <Link
+        href="/app/fission"
+        className="rounded-md bg-yellow-500 px-5 py-2 text-sm font-medium text-black hover:bg-yellow-400 transition-colors"
+      >
+        Launch App
+      </Link>
     </header>
   );
 };
 
 export default HomepageHeader;
+
