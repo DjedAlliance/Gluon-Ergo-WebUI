@@ -83,6 +83,7 @@ export const signAndSubmitTx = async (
       toast.warn("Transaction canceled by user", noti_option_close("try-again"));
       return;
     }
+    toast.dismiss();
     throw error;
   }
 
@@ -94,7 +95,7 @@ export const signAndSubmitTx = async (
   } catch (error) {
     console.error("Transaction submission failed:", error);
     toast.dismiss();
-    
+
     // Extract error message if available
     let errorMessage = "Transaction submission failed";
     //@ts-ignore
@@ -112,7 +113,7 @@ export const signAndSubmitTx = async (
         errorMessage = `Transaction failed: ${error.message}`;
       }
     }
-    
+
     toast.error(errorMessage, noti_option_close("tx-failed"));
     throw error;
   }
@@ -165,7 +166,7 @@ export const nanoErgsToErgs = (nanoErgs: number) => {
 }
 
 export const ergsToNanoErgs = (ergs: number) => {
-  return ergs * Math.pow(10,9);
+  return ergs * Math.pow(10, 9);
 }
 
 export const UIFriendlyValue = (input: number, divisor?: number) => {
