@@ -5,9 +5,10 @@
 }
 
 .token-logo {
-    width: 80px;
+    width: 120px;
     height: auto;
-    margin-bottom: 1rem;
+    margin-bottom: 0.25rem;
+    flex-shrink: 0;
 }
 
 .token-info h1 {
@@ -34,12 +35,18 @@
 }
 
 .header-info {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    /* Establishes a flex container */
     width: 100%;
-    /* Ensures it fits the width of its parent */
-    /* Aligns items vertically in the center */
+}
+
+.token-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 12px;
+    font-size: 1rem;
 }
 
 
@@ -49,6 +56,7 @@
     /* Adjust breakpoint as needed for mobile view */
     .token-logo {
         margin: 0px;
+        width: 96px;
     }
 
     .token-info {
