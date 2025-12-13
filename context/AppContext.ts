@@ -12,6 +12,10 @@ export interface AppContextType {
   setWalletAssets: any;
   assets: any;
   setAssets: any;
+  ergBalance: string;
+  setErgBalance: any;
+  ergUSDValue: string;
+  setErgUSDValue: any;
 }
 
 const initialAppContext: AppContextType = {
@@ -19,6 +23,10 @@ const initialAppContext: AppContextType = {
   setWalletAssets: () => {},
   assets: undefined,
   setAssets: () => {},
+  ergBalance: "0",
+  setErgBalance: () => {},
+  ergUSDValue: "0",
+  setErgUSDValue: () => {},
 };
 
 const AppContext = createContext<AppContextType>(initialAppContext);

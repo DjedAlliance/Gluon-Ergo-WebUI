@@ -15,7 +15,10 @@ export const EXPLORER_URL = (isMainnet: boolean): string =>
     : process.env.NEXT_PUBLIC_TESTNET_EXPLORER_URL)!?.replace(/[\\/]+$/, "");
 
 export const PROXY_ADDRESS = (isMainnet: boolean): string => {
-  const ergoTree = process.env.NEXT_PUBLIC_PROXY_ERGO_TREE!;
+  const ergoTree = process.env.NEXT_PUBLIC_PROXY_ERGO_TREE;
+  if (!ergoTree) {
+    return 'dummy_address'; // Placeholder for missing env var
+  }
   return isMainnet
     ? ErgoAddress.fromErgoTree(ergoTree, Network.Mainnet).toString()
     : ErgoAddress.fromErgoTree(ergoTree, Network.Testnet).toString();
@@ -23,14 +26,14 @@ export const PROXY_ADDRESS = (isMainnet: boolean): string => {
 
 export const HODL_ERG_TOKEN_ID = (isMainnet: boolean): string =>
   isMainnet
-    ? process.env.NEXT_PUBLIC_MAINNET_HODL_ERG!
-    : process.env.NEXT_PUBLIC_TESTNET_HODL_ERG!;
+    ? process.env.NEXT_PUBLIC_MAINNET_HODL_ERG || 'dummy_hodl_mainnet'
+    : process.env.NEXT_PUBLIC_TESTNET_HODL_ERG || 'dummy_hodl_testnet';
 export const BANK_SINGLETON_TOKEN_ID = (isMainnet: boolean): string =>
   isMainnet
-    ? process.env.NEXT_PUBLIC_MAINNET_BANK_SINGLETON!
-    : process.env.NEXT_PUBLIC_TESTNET_BANK_SINGLETON!;
-export const MIN_TX_OPERATOR_FEE = process.env.NEXT_PUBLIC_MIN_TX_OPERATOR_FEE!;
-export const MIN_MINER_FEE: bigint = BigInt(process.env.NEXT_PUBLIC_MIN_MINER_FEE!);
+    ? process.env.NEXT_PUBLIC_MAINNET_BANK_SINGLETON || 'dummy_bank_mainnet'
+    : process.env.NEXT_PUBLIC_TESTNET_BANK_SINGLETON || 'dummy_bank_testnet';
+export const MIN_TX_OPERATOR_FEE = process.env.NEXT_PUBLIC_MIN_TX_OPERATOR_FEE || '1000000';
+export const MIN_MINER_FEE: bigint = BigInt(process.env.NEXT_PUBLIC_MIN_MINER_FEE || '1000000');
 
 export const UIMultiplier: bigint = BigInt(1e9);
 export const precisionBigInt: bigint = BigInt(1000000);
@@ -47,20 +50,20 @@ export const explorerClient = (isMainnet: boolean) => {
 };
 export const NEXT_PUBLIC_NEST_API_URL = (isMainnet: boolean) =>
   (isMainnet
-    ? process.env.NEXT_PUBLIC_NEST_MAINNET_API
-    : process.env.NEXT_PUBLIC_NEST_TESTNET_API)!?.replace(/[\\/]+$/, "");
+    ? process.env.NEXT_PUBLIC_NEST_MAINNET_API || 'http://localhost:3000'
+    : process.env.NEXT_PUBLIC_NEST_TESTNET_API || 'http://localhost:3000')?.replace(/[\\/]+$/, "");
 
 export const GLUONW_NODE_API_URL = (isMainnet: boolean): string =>
   (isMainnet
-    ? process.env.NEXT_PUBLIC_NEXT_MAINNET_GLUONW
-    : process.env.NEXT_PUBLIC_NEXT_TESTNET_GLUONW)!?.replace(/[\\/]+$/, "");
+    ? process.env.NEXT_PUBLIC_NEXT_MAINNET_GLUONW || 'http://localhost:3000'
+    : process.env.NEXT_PUBLIC_NEXT_TESTNET_GLUONW || 'http://localhost:3000')?.replace(/[\\/]+$/, "");
 
 export const GLUON_PROTON_ADDRESS = (isMainnet: boolean): string =>
   (isMainnet
-    ? process.env.NEXT_PUBLIC_MAINNET_PROTON
-    : process.env.NEXT_PUBLIC_TESTNET_PROTON)!?.replace(/[\\/]+$/, "");
+    ? process.env.NEXT_PUBLIC_MAINNET_PROTON || 'dummy_proton_mainnet'
+    : process.env.NEXT_PUBLIC_TESTNET_PROTON || 'dummy_proton_testnet');
 
 export const GLUON_NEUTRON_ADDRESS = (isMainnet: boolean): string =>
   (isMainnet
-    ? process.env.NEXT_PUBLIC_MAINNET_NEUTRON
-    : process.env.NEXT_PUBLIC_TESTNET_NEUTRON)!?.replace(/[\\/]+$/, "");
+    ? process.env.NEXT_PUBLIC_MAINNET_NEUTRON || 'dummy_neutron_mainnet'
+    : process.env.NEXT_PUBLIC_TESTNET_NEUTRON || 'dummy_neutron_testnet');

@@ -60,6 +60,7 @@ const HomepageHeader = (props: IProps) => {
         {/* Top Right Section */}
         <Link
           href="/app/fission"
+          target="_blank"
           className={classNames(
             "px-6 bg-gluongold text-sm rounded-md text-purplemist font-medium py-2"
           )}
