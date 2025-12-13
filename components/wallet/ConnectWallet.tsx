@@ -144,33 +144,76 @@ const ConnectWallet: React.FC<IProps> = (props) => {
   }, [walletConnected]);
 
   useEffect(() => {
-    const isMainnet = localStorage.getItem("IsMainnet")
-      ? (JSON.parse(localStorage.getItem("IsMainnet")!) as boolean)
-      : true;
+    const initializeWallet = async () => {
+      const isMainnet = localStorage.getItem("IsMainnet")
+        ? (JSON.parse(localStorage.getItem("IsMainnet")!) as boolean)
+        : true;
 
-    setIsMainnet(isMainnet);
+      setIsMainnet(isMainnet);
 
-    const walletConfig = localStorage.getItem("walletConfig")
-      ? (JSON.parse(
-        localStorage.getItem("walletConfig")!
-      ) as walletLocalStorage)
-      : undefined;
+      const walletConfig = localStorage.getItem("walletConfig")
+        ? (JSON.parse(
+          localStorage.getItem("walletConfig")!
+        ) as walletLocalStorage)
+        : undefined;
 
-    if (walletConfig) {
-      setWalletConnected(walletConfig.walletConnected);
-      setWalletName(walletConfig.walletName);
-      setWalletAddress(walletConfig.walletAddress);
-    }
+      if (walletConfig) {
+        // For Nautilus wallet, verify it's actually still connected
+        if (walletConfig.walletName === "nautilus") {
+          try {
+            // Check if ergoConnector and nautilus are available
+            if ((window as any).ergoConnector && (window as any).ergoConnector.nautilus) {
+              const isConnected = await (window as any).ergoConnector.nautilus.isConnected();
 
-    rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
-      res().then((value) => setUsdOracle(value));
-    });
+              if (isConnected) {
+                // Wallet is actually connected, set the state
+                setWalletConnected(walletConfig.walletConnected);
+                setWalletName(walletConfig.walletName);
+                setWalletAddress(walletConfig.walletAddress);
+              } else {
+                // Wallet config exists but wallet is not connected - clean up stale data
+                console.log("Cleaning up stale wallet config - wallet not actually connected");
+                localStorage.removeItem("walletConfig");
+                setWalletConnected(false);
+                setWalletName(undefined);
+                setWalletAddress(undefined);
+              }
+            } else {
+              // Nautilus extension not available - clean up
+              console.log("Cleaning up wallet config - Nautilus extension not available");
+              localStorage.removeItem("walletConfig");
+              setWalletConnected(false);
+              setWalletName(undefined);
+              setWalletAddress(undefined);
+            }
+          } catch (error) {
+            console.error("Error checking wallet connection:", error);
+            // On error, clean up to be safe
+            localStorage.removeItem("walletConfig");
+            setWalletConnected(false);
+            setWalletName(undefined);
+            setWalletAddress(undefined);
+          }
+        } else {
+          // For ErgoPay or other wallets, trust the localStorage
+          setWalletConnected(walletConfig.walletConnected);
+          setWalletName(walletConfig.walletName);
+          setWalletAddress(walletConfig.walletAddress);
+        }
+      }
 
-    const explorerConf = new Configuration({
-      basePath: EXPLORER_API_URL(isMainnet),
-    });
-    const explorerClient = DefaultApiFactory(explorerConf);
-    setExplorerApiClient(explorerClient);
+      rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+        res().then((value) => setUsdOracle(value));
+      });
+
+      const explorerConf = new Configuration({
+        basePath: EXPLORER_API_URL(isMainnet),
+      });
+      const explorerClient = DefaultApiFactory(explorerConf);
+      setExplorerApiClient(explorerClient);
+    };
+
+    initializeWallet();
   }, []);
 
   const showModal = () => {

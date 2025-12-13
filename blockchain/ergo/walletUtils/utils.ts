@@ -27,11 +27,20 @@ export const isErgoDappWalletConnected = async () => {
 export const checkWalletConnection = async (
   walletConfig: walletLocalStorage | undefined
 ) => {
-  return walletConfig
-    ? walletConfig.walletName === "ergopay"
-      ? true
-      : await isErgoDappWalletConnected()
-    : await isErgoDappWalletConnected();
+  // If no wallet config exists, definitely not connected
+  if (!walletConfig) {
+    return false;
+  }
+
+  // For ErgoPay, we trust the localStorage since it's address-based
+  if (walletConfig.walletName === "ergopay") {
+    return true;
+  }
+
+  // For Nautilus (browser wallet), verify actual connection status
+  // This handles cases where user disconnected from the extension directly
+  const isActuallyConnected = await isErgoDappWalletConnected();
+  return isActuallyConnected;
 };
 
 export const getWalletConnection = async () => {
@@ -139,7 +148,7 @@ export const nanoErgsToErgs = (nanoErgs: number) => {
 }
 
 export const ergsToNanoErgs = (ergs: number) => {
-  return ergs * Math.pow(10,9);
+  return ergs * Math.pow(10, 9);
 }
 
 export const UIFriendlyValue = (input: number, divisor?: number) => {
