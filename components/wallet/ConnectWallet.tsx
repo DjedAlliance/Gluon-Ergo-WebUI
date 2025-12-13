@@ -173,6 +173,48 @@ const ConnectWallet: React.FC<IProps> = (props) => {
     setExplorerApiClient(explorerClient);
   }, []);
 
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "walletConfig") {
+        if (e.newValue) {
+          const newWalletConfig = JSON.parse(e.newValue) as walletLocalStorage;
+          setWalletConnected(newWalletConfig.walletConnected);
+          setWalletName(newWalletConfig.walletName);
+          setWalletAddress(newWalletConfig.walletAddress);
+
+          // Sync balances immediately
+          if (newWalletConfig.walletConnected && newWalletConfig.walletAddress) {
+            rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+              res().then((oracle) => {
+                syncWallet(oracle);
+              });
+            });
+          }
+        } else {
+          setWalletConnected(false);
+          setWalletName(undefined);
+          setWalletAddress(undefined);
+          setErgBalance("0");
+          setErgUSDValue("0");
+          setWalletAssets([]);
+        }
+      }
+
+      if (e.key === "IsMainnet" && e.newValue) {
+        const newIsMainnet = JSON.parse(e.newValue) as boolean;
+        if (newIsMainnet !== isMainnet) {
+          window.location.reload();
+        }
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [isMainnet, walletConnected]); // Dependencies to access current state
+
   const showModal = () => {
     setIsModalOpen(true);
     window.document.documentElement.classList.add("overflow-hidden");
