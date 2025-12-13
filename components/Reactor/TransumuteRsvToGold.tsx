@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getLimitedUtxos } from "@/blockchain/ergo/walletUtils/utils";
 import {
   EXPLORER_API_URL,
   explorerClient,
@@ -94,16 +95,14 @@ const TransmuteRsvToGold = () => {
     const creationHeight = (await explorerClient(isMainnet).getApiV1Blocks())
       .data.items![0].height;
 
-    const inputs = isErgoPay
-      ? (
-          await explorerClient(
-            isMainnet
-          ).getApiV1BoxesUnspentUnconfirmedByaddressP1(changeAddress)
-        )
-          .data!.filter((item) => item.address === changeAddress)
-          .map(outputInfoToErgoTransactionOutput)
-          .map((item) => item as unknown as Box<Amount>)
-      : await ergo!.get_utxos();
+    const inputs = await getLimitedUtxos(
+      isErgoPay,
+      ergo,
+      changeAddress,
+      isMainnet,
+      explorerClient,
+      30 // Limit to 30 UTXOs for transmutation operations
+    );
 
     let receiverErgoTree = ErgoAddress.fromBase58(
       String(changeAddress)
