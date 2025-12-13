@@ -114,34 +114,34 @@ const ConnectWallet: React.FC<IProps> = (props) => {
   const [isEyeOpen, setEyeOpen] = useState<boolean | undefined>(false);
 
   useEffect(() => {
-    if (walletConnected && walletAddress) {
-      rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
-        res().then((oracle) => {
-          syncWallet(oracle);
-        });
+  if (walletConnected && walletAddress && explorerApiClient) {
+    rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+      res().then((oracle) => {
+        syncWallet(oracle);
       });
-    }
-  }, [walletAddress]);
+    });
+  }
+}, [walletAddress, explorerApiClient, walletConnected]); // Add all dependencies
 
   useEffect(() => {
-    let msgSubscription: Subscription;
-    if (walletConnected && walletAddress) {
-      rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
-        msgSubscription = fromEvent(socket!, "new_block").subscribe((msg) => {
-          res().then((oracle) => {
-            syncWallet(oracle);
-            console.log("syncing:", msg);
-          });
+  let msgSubscription: Subscription;
+  if (walletConnected && walletAddress && explorerApiClient && socket) {
+    rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+      msgSubscription = fromEvent(socket, "new_block").subscribe((msg) => {
+        res().then((oracle) => {
+          syncWallet(oracle);
+          console.log("syncing:", msg);
         });
       });
+    });
 
-      return () => {
-        if (msgSubscription) {
-          msgSubscription.unsubscribe();
-        }
-      };
-    }
-  }, [walletConnected]);
+    return () => {
+      if (msgSubscription) {
+        msgSubscription.unsubscribe();
+      }
+    };
+  }
+}, [walletConnected, walletAddress, explorerApiClient, socket]); // Add all dependencies
 
   useEffect(() => {
     const isMainnet = localStorage.getItem("IsMainnet")
@@ -238,6 +238,18 @@ const ConnectWallet: React.FC<IProps> = (props) => {
           setIsLoading,
           isMainnet!
         );
+        
+      
+        setTimeout(() => {
+          if (explorerApiClient) {
+            rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+              res().then((oracle) => {
+                syncWallet(oracle);
+              });
+            });
+          }
+        }, 100);
+        
       } catch (error) {
         if (error instanceof WrongNetworkException) {
           toast.dismiss();
@@ -255,6 +267,17 @@ const ConnectWallet: React.FC<IProps> = (props) => {
         setWalletAddress,
         isMainnet!
       );
+      
+      // Immediately sync wallet after successful connection
+      setTimeout(() => {
+        if (explorerApiClient) {
+          rateLimitedCoinGeckoERGUSD().then((res: () => Promise<number>) => {
+            res().then((oracle) => {
+              syncWallet(oracle);
+            });
+          });
+        }
+      }, 100);
     }
   };
 
