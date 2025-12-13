@@ -47,27 +47,18 @@ const TokenPurchaseForm: React.FC<TokenPurchaseFormProps> = ({
     let inputVal = e.target.value;
 
     if (inputVal === "") {
-      e.target.value = "0";
       setAmount(0);
       return;
     }
-    const isFloat = /\d+\.\d+/.test(e.target.value);
-    let input = parseFloat(e.target.value);
-    if (Number.isNaN(parseFloat(e.target.value))) {
-      e.target.value = "";
+    if (inputVal.endsWith(".")) {
+      return;
     }
-
-    if (Number.isInteger(input) || isFloat) {
-      let newInput = !Number.isNaN(input)
-        ? replaceInput(parseFloat(e.target.value))
-        : input;
-      if (parseFloat(e.target.value) >= 1) {
-        e.target.value = e.target.value.replace(/^0+/, "");
-      }
-
-      setAmount(input);
-      setIsError(input > maxAmount || input <= 0 || isErrorInFusion);
+    const input = parseFloat(inputVal);
+    if (Number.isNaN(input)) {
+      return;
     }
+    setAmount(input);
+    setIsError(input > maxAmount || input <= 0 || isErrorInFusion);
   };
 
   const replaceInput = (input: number) => {
