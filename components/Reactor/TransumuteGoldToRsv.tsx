@@ -45,6 +45,8 @@ const TransmuteGoldToRsv = () => {
   const [isModalErgoPayOpen, setIsModalErgoPayOpen] = useState<boolean>(false);
   const [ergoPayLink, setErgoPayLink] = useState<string>("");
   const [ergoPayTxId, setErgoPayTxId] = useState<string>("");
+  const [isPendingTx, setIsPendingTx] = useState(false);
+
 
   useEffect(() => {
     const isMainnet = localStorage.getItem("IsMainnet")
@@ -76,7 +78,20 @@ const TransmuteGoldToRsv = () => {
   }, []);
 
   const handleClick = async (amount: number) => {
-    console.log(amount);
+  // 🔒 BLOCK SECOND SUBMISSION
+  if (isPendingTx) {
+    toast.warn(
+      "A transaction is already pending. Please wait.",
+      noti_option_close("ok")
+    );
+    return;
+  }
+
+  setIsPendingTx(true); // 🔒 LOCK START
+
+  const txBuilding_noti = toast.loading("Please wait...", noti_option);
+
+  try {
     const walletConfig = getWalletConfig();
 
     if (!(await checkWalletConnection(walletConfig))) {
@@ -84,6 +99,62 @@ const TransmuteGoldToRsv = () => {
       toast.warn("please connect wallet", noti_option_close("try-again"));
       return;
     }
+
+    assert(walletConfig !== undefined);
+
+    const isErgoPay = walletConfig.walletName === "ergopay";
+    const changeAddress = walletConfig.walletAddress[0];
+
+    const unsignedTransaction = await UnsignedTxForTransmuteGoldToRsv(
+      isMainnet,
+      changeAddress,
+      amount,
+      true
+    );
+
+    if (isErgoPay) {
+      const [txId, ergoPayTx] = await getTxReducedB64Safe(
+        unsignedTransaction,
+        explorerClient(isMainnet)
+      );
+
+      if (!ergoPayTx) throw new Error("ErgoPay tx failed");
+
+      const url = await getShortLink(
+        ergoPayTx,
+        `Gold amount: ${amount}`,
+        changeAddress,
+        isMainnet
+      );
+
+      if (!url) throw new Error("ErgoPay link failed");
+
+      setErgoPayTxId(txId!);
+      setErgoPayLink(url);
+      setIsModalErgoPayOpen(true);
+      toast.dismiss();
+      return;
+    }
+
+    // ⚠️ IMPORTANT: WAIT for submission
+    await signAndSubmitTx(
+      unsignedTransaction,
+      ergo,
+      txBuilding_noti,
+      isMainnet
+    );
+  } catch (error) {
+    console.error(error);
+    toast.dismiss();
+    toast.warn(
+      "Transaction failed",
+      noti_option_close("retry")
+    );
+  } finally {
+    setIsPendingTx(false); // 🔓 UNLOCK
+  }
+};
+
 
     assert(walletConfig !== undefined);
 
@@ -176,13 +247,15 @@ const TransmuteGoldToRsv = () => {
         currentPage={TransmuteFromGold}
       >
         <TokenPurchaseForm
-          onPurchase={handleClick}
-          baseCurrency={"GAU"}
-          maxAmount={rsvAmountAvailable}
-          isMainnet={isMainnet}
-          currentPage={TransmuteFromGold}
-          maxProtonsAvailable={rsvAmountAvailable}
-        />
+  onPurchase={handleClick}
+  baseCurrency={"GAU"}
+  maxAmount={rsvAmountAvailable}
+  isMainnet={isMainnet}
+  currentPage={TransmuteFromGold}
+  maxProtonsAvailable={rsvAmountAvailable}
+  isSubmitting={isPendingTx}   // ✅ ADD THIS LINE
+/>
+
       </TokenContainer>
       {isModalErgoPayOpen && (
         <ErgoPayWalletModal

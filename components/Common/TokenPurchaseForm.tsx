@@ -6,7 +6,7 @@ import {
   TransmuteFromGold,
   TransmuteToGold,
 } from "../constant";
-// import "./TokenPurchaseForm.css";
+// import "./x`x.css";
 
 import FusionTab from "../FusionTab";
 import FissionTab from "../FissionTab";
@@ -20,6 +20,7 @@ interface TokenPurchaseFormProps {
   currentPage?: string;
   maxProtonsAvailable?: number;
   maxNeutronsAvailable?: number;
+  isSubmitting?: boolean; // ✅ NEW
 }
 
 const TokenPurchaseForm: React.FC<TokenPurchaseFormProps> = ({
@@ -37,11 +38,15 @@ const TokenPurchaseForm: React.FC<TokenPurchaseFormProps> = ({
   const [isErrorInFusion, setIsErrorInFusion] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (amount <= maxAmount) {
-      onPurchase(amount);
-    }
-  };
+  e.preventDefault();
+
+  if (isSubmitting) return; // ✅ HARD BLOCK
+
+  if (amount <= maxAmount && amount > 0) {
+    onPurchase(amount);
+  }
+};
+
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let inputVal = e.target.value;
