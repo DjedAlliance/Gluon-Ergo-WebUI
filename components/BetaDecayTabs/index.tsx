@@ -38,8 +38,9 @@ const BetaDecayTabs: FC<BetaDecayTabsProps> = ({
   setAmount,
   currentPage,
 }) => {
-  const { walletAssets, setWalletAssets, assets, setAssets } =
-    useContext(AppContext);
+  const { walletAssets, assets } = useContext(AppContext);
+  const hasNegativeQuote = assets.some(({ price }: { price: number }) => price < 0);
+  const disabled = isError || !assets.length || hasNegativeQuote;
   const GAUId = getNeutronId(isMainnet);
   const GAUCId = getProtonId(isMainnet);
 
@@ -68,7 +69,7 @@ const BetaDecayTabs: FC<BetaDecayTabsProps> = ({
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={disabled ? (event) => event.preventDefault() : handleSubmit}
       className={"flex flex-col items-center space-y-4"}
     >
       <div className="input-group">
@@ -136,6 +137,7 @@ const BetaDecayTabs: FC<BetaDecayTabsProps> = ({
       />
       <Image src={ArrowDownIcon} alt="arrow down" width="28" height="28" />
       <ConversionBox
+        hasNegativeQuote={hasNegativeQuote}
         inputValue={amount}
         isMainnet={isMainnet}
         baseCurrency={currencyShown}
@@ -148,7 +150,7 @@ const BetaDecayTabs: FC<BetaDecayTabsProps> = ({
         className={
           "bg-gluongold w-full flex justify-center py-2 rounded-md font-semibold tracking-wider text-purplemist"
         }
-        disabled={isError}
+        disabled={disabled}
       >
         {currentPage === TransmuteFromGold
           ? "Initiate Transmutation from Gold"
