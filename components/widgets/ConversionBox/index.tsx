@@ -31,6 +31,7 @@ interface Asset {
 }
 
 export const ConversionBox = ({
+  hasNegativeQuote,
   inputValue,
   isMainnet,
   baseCurrency,
@@ -71,12 +72,16 @@ export const ConversionBox = ({
         getPrice = getFissionPrice;
         break;
     }
+    let active = true;
+    if (currentPage === TransmuteFromGold || currentPage === TransmuteToGold) {
+      setAssets([]);
+    }
     const fetchData = async () => {
       try {
         console.log("getting price");
         const response = await getPrice(isMainnet, input);
         console.log("response.data", response.data);
-        setAssets(response.data);
+        if (active) setAssets(response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -86,9 +91,17 @@ export const ConversionBox = ({
     fetchData();
     const intervalId = setInterval(fetchData, 10000); // 10 second interval
 
-    // Clear the interval on component unmount
-    return () => clearInterval(intervalId);
-  }, [inputValue, isMainnet, baseCurrency, currentPage]); // Dependency array includes 'erg', so the effect reruns when 'erg' changes
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [inputValue, isMainnet, baseCurrency, currentPage, setAssets]);
+
+  if (hasNegativeQuote) {
+    return (
+      <p role="alert">Unable to quote this amount. Enter a smaller amount.</p>
+    );
+  }
 
   assets.map((asset: any, index: number) => {
     if (asset.assetName?.toLocaleLowerCase() == "neutron") {
