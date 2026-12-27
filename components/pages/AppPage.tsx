@@ -15,6 +15,7 @@ import { getWalletConnection } from "@/blockchain/ergo/walletUtils/utils";
 import ReactorSideTabs from "@/components/SideTabs";
 import classNames from "classnames";
 import Header from "../Header";
+import GoldOraclePrice from "../GoldOraclePrice";
 import { useRouter } from "next/router";
 
 interface AppPageProps {
@@ -76,6 +77,7 @@ export default function AppPage({ children }: AppPageProps) {
         <div className="">
           <Header currentHref={router.pathname} socket={socket} />
         </div>
+        {isMainnet && <GoldOraclePrice />}
         <div className="flex flex-row px-8 md:space-x-8 lg:space-x-16 w-full justify-center md:pt-12 pb-12">
           <div className="hidden md:flex flex-col">
             <ReactorSideTabs activeHref={router.pathname} />
