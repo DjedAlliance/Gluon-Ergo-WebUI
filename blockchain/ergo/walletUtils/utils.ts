@@ -4,7 +4,13 @@ import {
   txSubmmited,
 } from "@/components/shared/Notifications/Toast";
 import { Id, toast } from "react-toastify";
-import { SignedTransaction } from "@nautilus-js/eip12-types";
+import axios from "axios";
+import { NODE_API_URL } from "../constants";
+import {
+  EIP12ErgoAPI,
+  SignedTransaction,
+  UnsignedTransaction,
+} from "@nautilus-js/eip12-types";
 import { walletLocalStorage } from "@/components/wallet/ConnectWallet";
 import {
   MOutputInfo,
@@ -58,38 +64,72 @@ export const getWalletConn = async () => {
   return true;
 };
 
+const pendingInputMessage =
+  "Another transaction is using this input. Wait for confirmation, then try again.";
+
+async function isInputPending(boxId: string, isMainnet: boolean) {
+  const node = NODE_API_URL(isMainnet);
+  if (!node) return false;
+
+  try {
+    const { data } = await axios.get(
+      `${node}/transactions/unconfirmed/inputs/byBoxId/${boxId}`,
+      { timeout: 3000 }
+    );
+    return data?.boxId === boxId;
+  } catch {
+    // A missing input or unavailable node leaves validation to the wallet.
+    return false;
+  }
+}
+
 export const signAndSubmitTx = async (
-  unsignedTransaction: any,
-  ergo: any,
+  unsignedTransaction: UnsignedTransaction,
+  ergo: EIP12ErgoAPI | undefined,
   txBuilding_noti: Id,
   isMainnet: boolean
 ) => {
-  let signedTransaction: SignedTransaction;
-
+  let signed: SignedTransaction | undefined;
   try {
-    signedTransaction = await ergo!.sign_tx(unsignedTransaction);
-
-    toast.update(txBuilding_noti, {
-      render: "Transaction signed successfully",
-      type: "success",
-      isLoading: false,
-      autoClose: false,
-    });
-  } catch (error) {
-    console.log(error);
-    //@ts-ignore
-    if ("code" in error) {
-      toast.dismiss();
-      toast.warn("Transaction canceled by user", noti_option_close("try-again"));
+    if (!ergo) {
+      toast.warn("Please connect wallet", noti_option_close("try-again"));
       return;
     }
-    throw error;
-  }
 
-  const hash = await ergo!.submit_tx(signedTransaction);
-  console.log("tx hash:", hash);
-  toast.dismiss();
-  txSubmmited(hash, isMainnet);
+    // The Gluon SDK places the shared reactor box first.
+    const [reactor] = unsignedTransaction.inputs;
+    if (reactor && (await isInputPending(reactor.boxId, isMainnet))) {
+      toast.warn(pendingInputMessage, noti_option_close("pending-input"));
+      return;
+    }
+
+    signed = await ergo.sign_tx(unsignedTransaction);
+    const hash = await ergo.submit_tx(signed);
+    if (!hash) throw new Error("Missing transaction ID");
+    txSubmmited(hash, isMainnet);
+  } catch (error) {
+    const { code, info } = (error ?? {}) as { code?: number; info?: unknown };
+    if (!signed && code === 2) {
+      toast.warn(
+        "Transaction canceled by user",
+        noti_option_close("try-again")
+      );
+    } else if (
+      typeof info === "string" &&
+      info.includes("Double spending attempt")
+    ) {
+      toast.warn(pendingInputMessage, noti_option_close("pending-input"));
+    } else {
+      toast.error(
+        signed
+          ? "Submission not confirmed. Check your wallet before trying again."
+          : "Could not sign transaction",
+        noti_option_close("tx-error")
+      );
+    }
+  } finally {
+    toast.dismiss(txBuilding_noti);
+  }
 };
 
 export function outputInfoToErgoTransactionOutput(
