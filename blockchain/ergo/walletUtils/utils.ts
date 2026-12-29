@@ -90,6 +90,7 @@ export const signAndSubmitTx = async (
   isMainnet: boolean
 ) => {
   let signed: SignedTransaction | undefined;
+  let submitTimer: number | undefined;
   try {
     if (!ergo) {
       toast.warn("Please connect wallet", noti_option_close("try-again"));
@@ -104,7 +105,12 @@ export const signAndSubmitTx = async (
     }
 
     signed = await ergo.sign_tx(unsignedTransaction);
-    const hash = await ergo.submit_tx(signed);
+    const hash = await Promise.race([
+      ergo.submit_tx(signed),
+      new Promise<undefined>((resolve) => {
+        submitTimer = window.setTimeout(resolve, 30_000);
+      }),
+    ]);
     if (!hash) throw new Error("Missing transaction ID");
     txSubmmited(hash, isMainnet);
   } catch (error) {
@@ -128,6 +134,7 @@ export const signAndSubmitTx = async (
       );
     }
   } finally {
+    window.clearTimeout(submitTimer);
     toast.dismiss(txBuilding_noti);
   }
 };
